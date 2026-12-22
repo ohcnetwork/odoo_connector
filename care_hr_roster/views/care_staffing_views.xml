@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="care_staffing_forecast_pivot" model="ir.ui.view">
+        <field name="name">care.staffing.forecast.pivot</field>
+        <field name="model">care.staffing.forecast</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="department_id" type="row"/>
+                <field name="shift_type_id" type="row"/>
+                <field name="date" type="col" interval="week"/>
+                <field name="staff_needed" type="measure"/>
+                <field name="staff_planned" type="measure"/>
+                <field name="shortfall" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="care_staffing_forecast_graph" model="ir.ui.view">
+        <field name="name">care.staffing.forecast.graph</field>
+        <field name="model">care.staffing.forecast</field>
+        <field name="arch" type="xml">
+            <graph type="line">
+                <field name="date" interval="day"/>
+                <field name="staff_needed" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="care_staffing_forecast_list" model="ir.ui.view">
+        <field name="name">care.staffing.forecast.list</field>
+        <field name="model">care.staffing.forecast</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="shortfall &gt; 0">
+                <field name="date"/>
+                <field name="department_id"/>
+                <field name="shift_type_id"/>
+                <field name="job_id"/>
+                <field name="expected_patients" digits="[8, 1]"/>
+                <field name="staff_needed" sum="Needed"/>
+                <field name="staff_planned" sum="Planned"/>
+                <field name="shortfall" sum="Short"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_staffing_forecast_search" model="ir.ui.view">
+        <field name="name">care.staffing.forecast.search</field>
+        <field name="model">care.staffing.forecast</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="department_id"/>
+                <filter name="short" string="Short of Staff" domain="[('shortfall', '&gt;', 0)]"/>
+                <filter name="date" date="date"/>
+            </search>
+        </field>
+    </record>
+    <record id="care_staffing_forecast_action" model="ir.actions.act_window">
+        <field name="name">Staffing Forecast</field>
+        <field name="res_model">care.staffing.forecast</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="help" type="html"><p>Set the staff each department needs, then refresh the forecast.</p></field>
+    </record>
+    <record id="care_staffing_forecast_refresh" model="ir.actions.server">
+        <field name="name">Refresh Forecast</field>
+        <field name="model_id" ref="model_care_staffing_forecast"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_refresh()</field>
+    </record>
+
+    <record id="care_workload_list" model="ir.ui.view">
+        <field name="name">care.workload.list</field>
+        <field name="model">care.workload</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="date"/>
+                <field name="department_id"/>
+                <field name="patients"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_workload_graph" model="ir.ui.view">
+        <field name="name">care.workload.graph</field>
+        <field name="model">care.workload</field>
+        <field name="arch" type="xml">
+            <graph type="line"><field name="date" interval="day"/><field name="department_id"/><field name="patients" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="care_workload_action" model="ir.actions.act_window">
+        <field name="name">Past Workload</field>
+        <field name="res_model">care.workload</field>
+        <field name="view_mode">list,graph</field>
+    </record>
+</odoo>

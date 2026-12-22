@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="care_shift_calendar" model="ir.ui.view">
+        <field name="name">care.shift.calendar</field>
+        <field name="model">care.shift</field>
+        <field name="arch" type="xml">
+            <calendar date_start="start" date_stop="end" color="shift_type_id" mode="month" event_open_popup="true" quick_create="0">
+                <field name="shift_type_id" filters="1"/>
+                <field name="department_id"/>
+                <field name="employee_id"/>
+                <field name="problem"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="care_shift_list" model="ir.ui.view">
+        <field name="name">care.shift.list</field>
+        <field name="model">care.shift</field>
+        <field name="arch" type="xml">
+            <list multi_edit="1" decoration-danger="blocked" decoration-warning="problem and not blocked" decoration-muted="not employee_id">
+                <header>
+                    <button name="action_publish" type="object" string="Publish" class="btn-primary"/>
+                    <button name="action_unpublish" type="object" string="Unpublish"/>
+                </header>
+                <field name="date"/>
+                <field name="shift_type_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="employee_id" placeholder="Open shift"/>
+                <field name="job_id" optional="hide"/>
+                <field name="start" optional="hide"/>
+                <field name="end" optional="hide"/>
+                <field name="hours" sum="Total" widget="float_time"/>
+                <field name="actual_hours" widget="float_time" optional="show"/>
+                <field name="attendance" widget="badge" optional="show" decoration-success="attendance == 'present'"
+                       decoration-warning="attendance == 'late'" decoration-danger="attendance == 'absent'"/>
+                <field name="problem"/>
+                <field name="blocked" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'published'"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_shift_form" model="ir.ui.view">
+        <field name="name">care.shift.form</field>
+        <field name="model">care.shift</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" type="object" string="Publish" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_unpublish" type="object" string="Unpublish" invisible="state != 'published'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not problem"><field name="problem"/></div>
+                    <group>
+                        <group>
+                            <field name="employee_id" placeholder="Open shift"/>
+                            <field name="department_id"/>
+                            <field name="job_id"/>
+                            <field name="skill_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="shift_type_id"/>
+                            <field name="start"/>
+                            <field name="end"/>
+                            <field name="hours" widget="float_time"/>
+                            <field name="is_overtime"/>
+                            <field name="note"/>
+                        </group>
+                        <group string="Attendance" invisible="not employee_id">
+                            <field name="attendance"/>
+                            <field name="actual_hours" widget="float_time"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="care_shift_pivot" model="ir.ui.view">
+        <field name="name">care.shift.pivot</field>
+        <field name="model">care.shift</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="department_id" type="row"/>
+                <field name="employee_id" type="row"/>
+                <field name="date" type="col" interval="week"/>
+                <field name="hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="care_shift_search" model="ir.ui.view">
+        <field name="name">care.shift.search</field>
+        <field name="model">care.shift</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="department_id" operator="child_of"/>
+                <field name="shift_type_id"/>
+                <filter name="open" string="Open Shifts" domain="[('employee_id', '=', False)]"/>
+                <filter name="mine" string="My Shifts" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="published" string="Published" domain="[('state', '=', 'published')]"/>
+                <separator/>
+                <filter name="date" date="date"/>
+                <group>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_date" string="Day" context="{'group_by': 'date:day'}"/>
+                    <filter name="group_shift" string="Shift" context="{'group_by': 'shift_type_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="care_shift_action" model="ir.actions.act_window">
+        <field name="name">Roster</field>
+        <field name="res_model">care.shift</field>
+        <field name="view_mode">calendar,list,form,pivot</field>
+    </record>
+    <record id="care_shift_actual_action" model="ir.actions.act_window">
+        <field name="name">Roster and Attendance</field>
+        <field name="res_model">care.shift</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="context">{'search_default_published': 1, 'search_default_group_department': 1, 'search_default_group_date': 2, 'search_default_group_shift': 3}</field>
+    </record>
+
+    <record id="care_my_shift_list" model="ir.ui.view">
+        <field name="name">care.shift.list.mine</field>
+        <field name="model">care.shift</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="shift_type_id"/>
+                <field name="start"/>
+                <field name="end"/>
+                <field name="department_id"/>
+                <field name="note"/>
+                <button name="action_request_change" type="object" string="Swap or Change" icon="fa-exchange"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_my_shift_action" model="ir.actions.act_window">
+        <field name="name">My Shifts</field>
+        <field name="res_model">care.shift</field>
+        <field name="view_mode">calendar,list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('care_my_shift_list')}), (0, 0, {'view_mode': 'calendar', 'view_id': ref('care_shift_calendar')})]"/>
+        <field name="domain">[('user_id', '=', uid), ('state', '=', 'published')]</field>
+    </record>
+
+    <record id="care_roster_generate_form" model="ir.ui.view">
+        <field name="name">care.roster.generate.form</field>
+        <field name="model">care.roster.generate</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="department_id"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="use_forecast"/>
+                    <field name="replace_drafts"/>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="care_roster_generate_action" model="ir.actions.act_window">
+        <field name="name">Generate Roster</field>
+        <field name="res_model">care.roster.generate</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

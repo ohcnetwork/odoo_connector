@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="care_shift_type_list" model="ir.ui.view">
+        <field name="name">care.shift.type.list</field>
+        <field name="model">care.shift.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="start_hour" widget="float_time"/>
+                <field name="end_hour" widget="float_time"/>
+                <field name="break_hours" widget="float_time"/>
+                <field name="hours" widget="float_time"/>
+                <field name="is_night"/>
+                <field name="color" widget="color_picker"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_shift_type_action" model="ir.actions.act_window">
+        <field name="name">Shift Types</field>
+        <field name="res_model">care.shift.type</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="care_duty_rule_list" model="ir.ui.view">
+        <field name="name">care.duty.rule.list</field>
+        <field name="model">care.duty.rule</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="enforce"/>
+                <field name="min_rest_hours"/>
+                <field name="max_week_hours"/>
+                <field name="max_overtime_hours"/>
+                <field name="max_shifts_day"/>
+                <field name="max_days_in_row"/>
+                <field name="max_nights_in_row"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_duty_rule_form" model="ir.ui.view">
+        <field name="name">care.duty.rule.form</field>
+        <field name="model">care.duty.rule</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="department_id"/>
+                        <field name="enforce"/>
+                        <field name="min_rest_hours"/>
+                        <field name="max_week_hours"/>
+                        <field name="max_overtime_hours"/>
+                        <field name="max_shifts_day"/>
+                        <field name="max_days_in_row"/>
+                        <field name="max_nights_in_row"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="care_duty_rule_action" model="ir.actions.act_window">
+        <field name="name">Duty Rules</field>
+        <field name="res_model">care.duty.rule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="care_staffing_need_list" model="ir.ui.view">
+        <field name="name">care.staffing.need.list</field>
+        <field name="model">care.staffing.need</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="department_id"/>
+                <field name="shift_type_id"/>
+                <field name="weekday" placeholder="Every day"/>
+                <field name="job_id"/>
+                <field name="skill_id"/>
+                <field name="minimum"/>
+                <field name="patients_per_staff"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_staffing_need_action" model="ir.actions.act_window">
+        <field name="name">Staff Needed</field>
+        <field name="res_model">care.staffing.need</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="care_shift_preference_list" model="ir.ui.view">
+        <field name="name">care.shift.preference.list</field>
+        <field name="model">care.shift.preference</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="employee_id"/>
+                <field name="kind"/>
+                <field name="shift_type_id"/>
+                <field name="weekday"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_shift_preference_action" model="ir.actions.act_window">
+        <field name="name">Shift Preferences</field>
+        <field name="res_model">care.shift.preference</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="care_staff_announcement_list" model="ir.ui.view">
+        <field name="name">care.staff.announcement.list</field>
+        <field name="model">care.staff.announcement</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="department_ids" widget="many2many_tags"/>
+                <field name="published_on"/>
+                <field name="recipient_count"/>
+                <field name="expires_on"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_staff_announcement_form" model="ir.ui.view">
+        <field name="name">care.staff.announcement.form</field>
+        <field name="model">care.staff.announcement</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" type="object" string="Publish" class="btn-primary" invisible="published_on" groups="care_hr_roster.group_roster_manager"
+                            confirm="Send this to the chosen staff now?"/>
+                </header>
+                <sheet>
+                    <h1><field name="name" placeholder="Title" readonly="published_on"/></h1>
+                    <group>
+                        <field name="department_ids" widget="many2many_tags" readonly="published_on" placeholder="All staff"/>
+                        <field name="expires_on"/>
+                        <field name="published_on" invisible="not published_on"/>
+                        <field name="recipient_count" invisible="not published_on"/>
+                    </group>
+                    <field name="body" readonly="published_on"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="care_staff_announcement_action" model="ir.actions.act_window">
+        <field name="name">Announcements</field>
+        <field name="res_model">care.staff.announcement</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

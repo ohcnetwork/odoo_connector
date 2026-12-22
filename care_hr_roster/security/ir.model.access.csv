@@ -1,0 +1,18 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_care_shift_type_user,care_shift_type user,model_care_shift_type,base.group_user,1,0,0,0
+access_care_shift_type_mgr,care_shift_type mgr,model_care_shift_type,group_roster_manager,1,1,1,1
+access_care_duty_rule_user,care_duty_rule user,model_care_duty_rule,base.group_user,1,0,0,0
+access_care_duty_rule_mgr,care_duty_rule mgr,model_care_duty_rule,group_roster_manager,1,1,1,1
+access_care_staffing_need_mgr,care_staffing_need mgr,model_care_staffing_need,group_roster_manager,1,1,1,1
+access_care_shift_user,care_shift user,model_care_shift,base.group_user,1,1,1,1
+access_care_shift_mgr,care_shift mgr,model_care_shift,group_roster_manager,1,1,1,1
+access_care_shift_preference_user,care_shift_preference user,model_care_shift_preference,base.group_user,1,1,1,1
+access_care_shift_preference_mgr,care_shift_preference mgr,model_care_shift_preference,group_roster_manager,1,1,1,1
+access_care_shift_swap_user,care_shift_swap user,model_care_shift_swap,base.group_user,1,1,1,0
+access_care_shift_swap_mgr,care_shift_swap mgr,model_care_shift_swap,group_roster_manager,1,1,1,1
+access_care_staff_announcement_user,care_staff_announcement user,model_care_staff_announcement,base.group_user,1,0,0,0
+access_care_staff_announcement_mgr,care_staff_announcement mgr,model_care_staff_announcement,group_roster_manager,1,1,1,1
+access_care_workload_mgr,care_workload mgr,model_care_workload,group_roster_manager,1,1,1,1
+access_care_staffing_forecast_mgr,care_staffing_forecast mgr,model_care_staffing_forecast,group_roster_manager,1,1,1,1
+access_care_roster_generate_user,care_roster_generate user,model_care_roster_generate,base.group_user,1,1,1,1
+access_care_roster_generate_mgr,care_roster_generate mgr,model_care_roster_generate,group_roster_manager,1,1,1,1

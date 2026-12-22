@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_roster" model="report.paperformat">
+        <field name="name">Roster (landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">25</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">20</field>
+    </record>
+    <record id="roster_report" model="ir.actions.report">
+        <field name="name">Print Roster</field>
+        <field name="model">care.shift</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">care_hr_roster.roster_document</field>
+        <field name="print_report_name">'Roster'</field>
+        <field name="paperformat_id" ref="paperformat_roster"/>
+        <field name="binding_model_id" ref="model_care_shift"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="roster_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs.grouped('department_id').items()" t-as="group">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <t t-set="shifts" t-value="group[1]"/>
+                        <t t-set="days" t-value="sorted(set(shifts.mapped('date')))"/>
+                        <h3><t t-out="group[0].name"/>: roster from <t t-out="days[0].strftime('%d %b %Y')"/> to <t t-out="days[-1].strftime('%d %b %Y')"/></h3>
+                        <table class="table table-sm table-bordered" style="font-size: 10px">
+                            <thead>
+                                <tr>
+                                    <th>Staff</th>
+                                    <th t-foreach="days" t-as="day" class="text-center"><t t-out="day.strftime('%a')"/><br/><t t-out="day.strftime('%d %b')"/></th>
+                                    <th class="text-end">Hours</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="shifts.sorted(lambda s: (not s.employee_id, s.employee_id.name or '')).grouped('employee_id').items()" t-as="row">
+                                    <td><t t-if="row[0]"><t t-out="row[0].name"/> (<t t-out="row[0].staff_number"/>)</t><t t-else="">Open shifts</t></td>
+                                    <td t-foreach="days" t-as="day" class="text-center"><t t-out="', '.join(row[1].filtered(lambda s: s.date == day).shift_type_id.mapped('code'))"/></td>
+                                    <td class="text-end"><t t-out="'%.1f' % sum(row[1].mapped('hours'))"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="font-size: 10px">
+                            <t t-foreach="shifts.shift_type_id" t-as="kind"><b t-out="kind.code"/> <t t-out="kind.name"/> (<t t-out="'%02d:%02d' % divmod(round(kind.start_hour * 60), 60)"/> to <t t-out="'%02d:%02d' % divmod(round(kind.end_hour * 60), 60)"/>)&#160;&#160; </t>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

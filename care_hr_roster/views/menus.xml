@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_root" name="Duty Roster" sequence="46"/>
+    <menuitem id="menu_mine" name="My Duty" parent="menu_root" sequence="10"/>
+    <menuitem id="menu_my_shifts" parent="menu_mine" action="care_my_shift_action" sequence="10"/>
+    <menuitem id="menu_swaps" parent="menu_mine" action="care_shift_swap_action" sequence="20"/>
+    <menuitem id="menu_preferences" parent="menu_mine" action="care_shift_preference_action" sequence="30"/>
+    <menuitem id="menu_announcements" parent="menu_mine" action="care_staff_announcement_action" sequence="40"/>
+    <menuitem id="menu_roster" name="Roster" parent="menu_root" sequence="20"/>
+    <menuitem id="menu_shifts" parent="menu_roster" action="care_shift_action" sequence="10"/>
+    <menuitem id="menu_generate" parent="menu_roster" action="care_roster_generate_action" sequence="20"/>
+    <menuitem id="menu_reports" name="Reporting" parent="menu_root" sequence="30" groups="group_roster_manager"/>
+    <menuitem id="menu_actual" parent="menu_reports" action="care_shift_actual_action" sequence="10"/>
+    <menuitem id="menu_forecast" parent="menu_reports" action="care_staffing_forecast_action" sequence="20"/>
+    <menuitem id="menu_forecast_refresh" name="Refresh Forecast" parent="menu_reports" action="care_staffing_forecast_refresh" sequence="30"/>
+    <menuitem id="menu_workload" parent="menu_reports" action="care_workload_action" sequence="40"/>
+    <menuitem id="menu_setup" name="Configuration" parent="menu_root" sequence="90" groups="group_roster_manager"/>
+    <menuitem id="menu_shift_types" parent="menu_setup" action="care_shift_type_action" sequence="10"/>
+    <menuitem id="menu_rules" parent="menu_setup" action="care_duty_rule_action" sequence="20"/>
+    <menuitem id="menu_needs" parent="menu_setup" action="care_staffing_need_action" sequence="30"/>
+</odoo>
