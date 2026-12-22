@@ -71,7 +71,7 @@ class CareEmployeeController(http.Controller):
     @care_api
     def upsert(self, env, **kwargs):
         data = EmployeeData(**json.loads(request.httprequest.data))
-        employee = env["hr.employee"]._care_upsert(data)
+        employee = env["hr.employee"].sudo()._care_upsert(data)  # may touch the contact and user, which HR can't
         return {"employee": {"id": employee.id, "staff_number": employee.staff_number} if employee else None}
 
     @http.route("/api/care/hr/self-service", type="http", auth="public", methods=["GET"], csrf=False)

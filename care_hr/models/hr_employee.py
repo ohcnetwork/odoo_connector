@@ -57,6 +57,9 @@ class HrEmployee(models.Model):
         """Create or update the employee of a Care user."""
         user = self.env["res.users"].with_context(active_test=False).search([("x_care_id", "=", data.x_care_id)], limit=1)
         employee = self.with_context(active_test=False).search([("x_care_id", "=", data.x_care_id)], limit=1)
+        if not employee and user:
+            # HR may have added this person in Odoo already
+            employee = self.with_context(active_test=False).search([("user_id", "=", user.id), ("x_care_id", "=", False), ("company_id", "=", self.env.company.id)], limit=1)
         if not employee and data.retired:
             return employee
         departments = [self._care_department(department) for department in data.departments]
@@ -78,7 +81,7 @@ class HrEmployee(models.Model):
         if data.job_title and not employee.job_title:
             vals["job_title"] = data.job_title
         if employee:
-            employee.write(vals)
+            employee.write({**vals, "x_care_id": data.x_care_id})
         else:
             employee = self.with_context(care_existing_staff=data.existing).create({**vals, "x_care_id": data.x_care_id, "user_id": user.id})
         if user and not employee.user_id:

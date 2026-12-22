@@ -1,5 +1,5 @@
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel
 from enum import Enum
 from .res_partner import PartnerData
 
@@ -14,6 +14,7 @@ class UserData(BaseModel):
     name: str
     login: str
     password: Optional[str] = None
-    email: EmailStr
+    # Care has checked it. Refusing it here would only stop the user from being saved in Care
+    email: Optional[str] = None
     user_type: UserType
     partner_data: PartnerData

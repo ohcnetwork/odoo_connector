@@ -54,6 +54,13 @@ class TestStaff(HttpCase):
         self.assertEqual(self.employee().job_title, "Head Nurse")
         self.assertEqual(str(self.employee().birthday), "1990-05-04")
 
+    def test_an_employee_hr_added_is_taken_over(self):
+        user = self.env["res.users"].create({"name": "Anu", "login": "anu", "x_care_id": "nurse"})
+        employee = self.env["hr.employee"].create({"name": "Anu", "user_id": user.id})
+        status, body = self.sync()
+        self.assertEqual((status, body["employee"]["id"]), (200, employee.id), body)
+        self.assertEqual(self.employee(), employee)
+
     def test_a_retired_care_user_is_archived_and_can_return(self):
         self.sync()
         self.sync(retired=True)

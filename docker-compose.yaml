@@ -1,0 +1,49 @@
+# Odoo Community for local use and demos: see docs/community.md. Not hardened for production.
+services:
+  odoo-db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${ODOO_DB_PASSWORD:-odoo}
+      POSTGRES_DB: postgres
+    volumes:
+      - odoo-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "odoo", "-d", "postgres"]
+      interval: 5s
+      retries: 10
+
+  # Creates the database and installs the add-ons, or updates them, then stops
+  odoo-setup:
+    build: .
+    depends_on:
+      odoo-db:
+        condition: service_healthy
+    environment: &odoo
+      HOST: odoo-db
+      USER: odoo
+      PASSWORD: ${ODOO_DB_PASSWORD:-odoo}
+      ODOO_DB: ${ODOO_DB:-odoo}
+      CARE_ODOO_USERNAME: ${CARE_ODOO_USERNAME:-care-integration}
+      CARE_ODOO_PASSWORD: ${CARE_ODOO_PASSWORD:?Set the password Care signs in to Odoo with}
+      ODOO_ADMIN_PASSWORD: ${ODOO_ADMIN_PASSWORD:?Set the password of the Odoo admin}
+    volumes:
+      - odoo-data:/var/lib/odoo
+    command: ["bash", "/mnt/extra-addons/docker/setup.sh"]
+
+  odoo:
+    build: .
+    depends_on:
+      odoo-setup:
+        condition: service_completed_successfully
+    environment: *odoo
+    volumes:
+      - odoo-data:/var/lib/odoo
+    ports:
+      - "${ODOO_PORT:-8069}:8069"
+    command: ["odoo", "-d", "${ODOO_DB:-odoo}"]
+    restart: unless-stopped
+
+volumes:
+  odoo-db:
+  odoo-data:

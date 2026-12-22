@@ -1,3 +1,2 @@
 # Python packages the add-ons need on top of the official Odoo image
 pydantic>=2.7,<3
-email-validator>=2,<3

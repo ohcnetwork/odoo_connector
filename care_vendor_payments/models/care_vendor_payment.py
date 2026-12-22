@@ -46,7 +46,7 @@ class CareVendorPayment(models.Model):
     reference = fields.Char(string="UTR or Reference", copy=False, tracking=True)
     payment_id = fields.Many2one("account.payment", string="Journal Payment", readonly=True, copy=False)
     gateway = fields.Char(readonly=True, copy=False)
-    gateway_id = fields.Char(readonly=True, copy=False, index=True)
+    gateway_id = fields.Char(string="Gateway ID", readonly=True, copy=False, index=True)
     attempt = fields.Integer(default=1, readonly=True, copy=False)
     error = fields.Char(readonly=True, copy=False)
     paid_on = fields.Date(readonly=True, copy=False)

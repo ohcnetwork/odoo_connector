@@ -6,7 +6,7 @@
     "installable": True,
     "depends": ["base", "stock", "contacts", "account"],
     "external_dependencies": {
-        "python": ["pydantic", "email-validator"],
+        "python": ["pydantic"],
     },
     "data": [
         "security/ir.model.access.csv",
