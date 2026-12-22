@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form" model="ir.ui.view">
+        <field name="name">hr.employee.form.care.payroll</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='payroll_information']//group[@name='payroll_group']" position="inside">
+                <group name="care_salary" string="Salary (India)">
+                    <field name="care_basic_percent"/>
+                    <field name="care_hra_percent"/>
+                    <field name="care_pf"/>
+                    <field name="care_uan" invisible="not care_pf"/>
+                    <field name="care_esi"/>
+                    <field name="care_esi_number" invisible="not care_esi"/>
+                    <field name="care_professional_tax"/>
+                    <field name="care_tds"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

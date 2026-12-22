@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_payslip_view_tree" model="ir.ui.view">
+        <field name="name">hr.payslip.list.care</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="payroll.hr_payslip_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="care_gross" sum="Total" optional="show"/>
+                <field name="care_deductions" sum="Total" optional="show"/>
+                <field name="care_net" sum="Total" optional="show"/>
+                <field name="care_emailed_on" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="hr_payslip_view_form" model="ir.ui.view">
+        <field name="name">hr.payslip.form.care</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="payroll.hr_payslip_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_care_email" type="object" string="Email Payslip" invisible="state != 'done'"/>
+            </xpath>
+            <xpath expr="//group[@name='right']" position="inside">
+                <field name="care_gross"/>
+                <field name="care_deductions"/>
+                <field name="care_net"/>
+                <field name="care_emailed_on" invisible="not care_emailed_on"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="hr_payslip_run_view_form" model="ir.ui.view">
+        <field name="name">hr.payslip.run.form.care</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="payroll.hr_payslip_run_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_care_compute" type="object" string="Recompute" invisible="state != 'draft' or not slip_ids"/>
+                <button name="action_care_confirm" type="object" string="Confirm Payslips" invisible="state != 'draft' or not slip_ids"
+                        confirm="Confirm every computed payslip and post its journal entry?"/>
+                <button name="action_care_email" type="object" string="Email Payslips" invisible="not slip_ids"
+                        confirm="Email each confirmed payslip that hasn't been sent yet?"/>
+                <button name="action_care_ecr" type="object" string="PF Return File" invisible="not slip_ids"/>
+            </xpath>
+            <xpath expr="//group[@name='period_group']" position="inside">
+                <field name="care_net_total"/>
+                <field name="care_ecr_name" invisible="1"/>
+                <field name="care_ecr_file" filename="care_ecr_name" invisible="not care_ecr_file"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Salary register -->
+    <record id="salary_register_pivot" model="ir.ui.view">
+        <field name="name">hr.payslip.line.pivot.care</field>
+        <field name="model">hr.payslip.line</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="care_department_id" type="row"/>
+                <field name="employee_id" type="row"/>
+                <field name="salary_rule_id" type="col"/>
+                <field name="total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="salary_register_search" model="ir.ui.view">
+        <field name="name">hr.payslip.line.search.care</field>
+        <field name="model">hr.payslip.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="care_department_id"/>
+                <filter name="confirmed" string="Confirmed" domain="[('care_state', '=', 'done')]"/>
+                <separator/>
+                <filter name="period" date="care_date_from"/>
+            </search>
+        </field>
+    </record>
+    <record id="salary_register_action" model="ir.actions.act_window">
+        <field name="name">Salary Register</field>
+        <field name="res_model">hr.payslip.line</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="salary_register_pivot"/>
+        <field name="search_view_id" ref="salary_register_search"/>
+        <field name="context">{'search_default_confirmed': 1}</field>
+    </record>
+    <menuitem id="menu_salary_register" name="Salary Register" parent="payroll.payroll_menu_root"
+              action="salary_register_action" groups="payroll.group_payroll_user" sequence="50"/>
+
+    <!-- What staff see of their own payslips -->
+    <record id="my_payslip_list" model="ir.ui.view">
+        <field name="name">hr.payslip.list.own</field>
+        <field name="model">hr.payslip</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" action="action_care_download" type="object">
+                <field name="name"/>
+                <field name="number"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="care_gross"/>
+                <field name="care_deductions"/>
+                <field name="care_net"/>
+                <button name="action_care_download" type="object" string="Download" icon="fa-download"/>
+            </list>
+        </field>
+    </record>
+    <record id="my_payslip_action" model="ir.actions.act_window">
+        <field name="name">My Payslips</field>
+        <field name="res_model">hr.payslip</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="my_payslip_list"/>
+        <field name="domain">[('employee_id.user_id', '=', uid), ('state', '=', 'done')]</field>
+    </record>
+    <menuitem id="menu_my_payslips" name="My Payslips" parent="payroll.payroll_menu_root" action="my_payslip_action"
+              groups="base.group_user" sequence="1"/>
+</odoo>

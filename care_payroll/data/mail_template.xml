@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_template_payslip" model="mail.template">
+        <field name="name">Care: Payslip</field>
+        <field name="model_id" ref="payroll.model_hr_payslip"/>
+        <field name="subject">Your payslip for {{ object.date_from.strftime('%B %Y') }}</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="email_to">{{ object.employee_id.private_email or object.employee_id.work_email }}</field>
+        <field name="body_html" type="html">
+            <p>Dear <t t-out="object.employee_id.name"/>,</p>
+            <p>Your payslip for <t t-out="object.date_from.strftime('%B %Y')"/> is attached.</p>
+            <p>Please contact HR if anything looks wrong.</p>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+</odoo>

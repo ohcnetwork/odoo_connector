@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hospitals adjust these, so an upgrade leaves them alone -->
+<odoo noupdate="1">
+    <record id="category_basic" model="hr.salary.rule.category">
+        <field name="name">Basic</field>
+        <field name="code">BASIC</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="category_allowance" model="hr.salary.rule.category">
+        <field name="name">Allowance</field>
+        <field name="code">ALW</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="category_gross" model="hr.salary.rule.category">
+        <field name="name">Gross</field>
+        <field name="code">GROSS</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="category_deduction" model="hr.salary.rule.category">
+        <field name="name">Deduction</field>
+        <field name="code">DED</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="category_net" model="hr.salary.rule.category">
+        <field name="name">Net</field>
+        <field name="code">NET</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="category_employer" model="hr.salary.rule.category">
+        <field name="name">Employer Contribution</field>
+        <field name="code">COMP</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="rule_basic" model="hr.salary.rule">
+        <field name="name">Basic and DA</field>
+        <field name="code">BASIC</field>
+        <field name="category_id" ref="category_basic"/>
+        <field name="sequence">1</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = contract.wage * current_contract.paid_ratio * contract.care_basic_percent / 100</field>
+    </record>
+    <record id="rule_hra" model="hr.salary.rule">
+        <field name="name">House Rent Allowance</field>
+        <field name="code">HRA</field>
+        <field name="category_id" ref="category_allowance"/>
+        <field name="sequence">5</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = BASIC * contract.care_hra_percent / 100</field>
+    </record>
+    <record id="rule_special" model="hr.salary.rule">
+        <field name="name">Special Allowance</field>
+        <field name="code">SPECIAL</field>
+        <field name="category_id" ref="category_allowance"/>
+        <field name="sequence">10</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = max(contract.wage * current_contract.paid_ratio - BASIC - HRA, 0)</field>
+    </record>
+    <record id="rule_overtime" model="hr.salary.rule">
+        <field name="name">Overtime</field>
+        <field name="code">OT</field>
+        <field name="category_id" ref="category_allowance"/>
+        <field name="sequence">20</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = current_contract.overtime_hours * current_contract.hourly_wage * contract.company_id.care_overtime_factor</field>
+        <field name="condition_select">python</field>
+        <field name="condition_python">result = current_contract.overtime_hours &gt; 0</field>
+    </record>
+    <record id="rule_bonus" model="hr.salary.rule">
+        <field name="name">Bonus and Other Earnings</field>
+        <field name="code">BONUS</field>
+        <field name="category_id" ref="category_allowance"/>
+        <field name="sequence">30</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = current_contract.bonus</field>
+        <field name="condition_select">python</field>
+        <field name="condition_python">result = current_contract.bonus &gt; 0</field>
+    </record>
+    <record id="rule_gross" model="hr.salary.rule">
+        <field name="name">Gross Salary</field>
+        <field name="code">GROSS</field>
+        <field name="category_id" ref="category_gross"/>
+        <field name="sequence">100</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = categories.BASIC + categories.ALW</field>
+    </record>
+    <record id="rule_pf" model="hr.salary.rule">
+        <field name="name">Provident Fund</field>
+        <field name="code">PF</field>
+        <field name="category_id" ref="category_deduction"/>
+        <field name="sequence">120</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -round(min(BASIC, contract.company_id.care_pf_ceiling * current_contract.share) * contract.company_id.care_pf_rate / 100)</field>
+        <field name="condition_select">python</field>
+        <field name="condition_python">result = contract.care_pf</field>
+    </record>
+    <record id="rule_esi" model="hr.salary.rule">
+        <field name="name">ESI</field>
+        <field name="code">ESI</field>
+        <field name="category_id" ref="category_deduction"/>
+        <field name="sequence">125</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute"># ESI is rounded up to the next rupee
+result = -tools.math.ceil(round(GROSS * contract.company_id.care_esi_rate / 100, 2))</field>
+        <field name="condition_select">python</field>
+        <field name="condition_python">result = contract.care_esi and contract.wage &lt;= contract.company_id.care_esi_ceiling</field>
+    </record>
+    <record id="rule_pt" model="hr.salary.rule">
+        <field name="name">Professional Tax</field>
+        <field name="code">PT</field>
+        <field name="category_id" ref="category_deduction"/>
+        <field name="sequence">130</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -contract.care_professional_tax * current_contract.share</field>
+        <field name="condition_select">python</field>
+        <field name="condition_python">result = contract.care_professional_tax and GROSS</field>
+    </record>
+    <record id="rule_tds" model="hr.salary.rule">
+        <field name="name">TDS</field>
+        <field name="code">TDS</field>
+        <field name="category_id" ref="category_deduction"/>
+        <field name="sequence">135</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -contract.care_tds * current_contract.share</field>
+        <field name="condition_select">python</field>
+        <field name="condition_python">result = contract.care_tds and GROSS</field>
+    </record>
+    <record id="rule_other_deduction" model="hr.salary.rule">
+        <field name="name">Advances and Other Deductions</field>
+        <field name="code">OTHER_DED</field>
+        <field name="category_id" ref="category_deduction"/>
+        <field name="sequence">140</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -abs(current_contract.other_deduction)</field>
+        <field name="condition_select">python</field>
+        <field name="condition_python">result = current_contract.other_deduction != 0</field>
+    </record>
+    <record id="rule_net" model="hr.salary.rule">
+        <field name="name">Net Pay</field>
+        <field name="code">NET</field>
+        <field name="category_id" ref="category_net"/>
+        <field name="sequence">200</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = categories.BASIC + categories.ALW + categories.DED</field>
+    </record>
+    <record id="rule_pf_employer" model="hr.salary.rule">
+        <field name="name">Employer PF</field>
+        <field name="code">PF_ER</field>
+        <field name="category_id" ref="category_employer"/>
+        <field name="sequence">210</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = round(min(BASIC, contract.company_id.care_pf_ceiling * current_contract.share) * contract.company_id.care_pf_rate / 100)</field>
+        <field name="condition_select">python</field>
+        <field name="condition_python">result = contract.care_pf</field>
+        <field name="appears_on_payslip" eval="False"/>
+    </record>
+    <record id="rule_esi_employer" model="hr.salary.rule">
+        <field name="name">Employer ESI</field>
+        <field name="code">ESI_ER</field>
+        <field name="category_id" ref="category_employer"/>
+        <field name="sequence">215</field>
+        <field name="company_id" eval="False"/>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = tools.math.ceil(round(GROSS * contract.company_id.care_esi_employer_rate / 100, 2))</field>
+        <field name="condition_select">python</field>
+        <field name="condition_python">result = contract.care_esi and contract.wage &lt;= contract.company_id.care_esi_ceiling</field>
+        <field name="appears_on_payslip" eval="False"/>
+    </record>
+    <record id="input_bonus" model="hr.rule.input">
+        <field name="name">Bonus and other earnings</field>
+        <field name="code">BONUS</field>
+        <field name="input_id" ref="rule_bonus"/>
+    </record>
+    <record id="input_other_deduction" model="hr.rule.input">
+        <field name="name">Advances and other deductions</field>
+        <field name="code">OTHER_DED</field>
+        <field name="input_id" ref="rule_other_deduction"/>
+    </record>
+    <record id="structure_india" model="hr.payroll.structure">
+        <field name="name">India: Monthly Salary</field>
+        <field name="code">CARE_IN</field>
+        <field name="parent_id" eval="False"/>
+        <field name="company_id" eval="False"/>
+        <field name="rule_ids" eval="[(6, 0, [ref('rule_basic'), ref('rule_hra'), ref('rule_special'), ref('rule_overtime'), ref('rule_bonus'), ref('rule_gross'), ref('rule_pf'), ref('rule_esi'), ref('rule_pt'), ref('rule_tds'), ref('rule_other_deduction'), ref('rule_net'), ref('rule_pf_employer'), ref('rule_esi_employer')])]"/>
+    </record>
+</odoo>
