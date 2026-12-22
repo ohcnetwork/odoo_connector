@@ -61,6 +61,13 @@ class TestStaff(HttpCase):
         self.assertEqual((status, body["employee"]["id"]), (200, employee.id), body)
         self.assertEqual(self.employee(), employee)
 
+    def test_leaving_the_last_department(self):
+        self.assertIsNone(self.sync(departments=[])[1]["employee"])  # never was staff
+        self.sync()
+        self.sync(departments=[], roles=[])
+        employee = self.employee()
+        self.assertEqual((employee.active, employee.department_id.id, employee.care_roles), (True, False, False))
+
     def test_a_retired_care_user_is_archived_and_can_return(self):
         self.sync()
         self.sync(retired=True)

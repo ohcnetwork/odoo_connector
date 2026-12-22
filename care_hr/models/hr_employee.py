@@ -60,7 +60,7 @@ class HrEmployee(models.Model):
         if not employee and user:
             # HR may have added this person in Odoo already
             employee = self.with_context(active_test=False).search([("user_id", "=", user.id), ("x_care_id", "=", False), ("company_id", "=", self.env.company.id)], limit=1)
-        if not employee and data.retired:
+        if not employee and (data.retired or not data.departments):
             return employee
         departments = [self._care_department(department) for department in data.departments]
         vals = {
@@ -78,6 +78,8 @@ class HrEmployee(models.Model):
         # Care allows several departments and Odoo one: keep HR's choice while Care still has it
         if departments and employee.department_id.id not in departments:
             vals["department_id"] = departments[0]
+        elif not departments and employee.department_id.x_care_id:
+            vals["department_id"] = False
         if data.job_title and not employee.job_title:
             vals["job_title"] = data.job_title
         if employee:
