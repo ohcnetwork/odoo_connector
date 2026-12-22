@@ -30,12 +30,13 @@
     </record>
 
     <!-- Menu Structure -->
-    <!-- Cash Management as top-level menu item in Accounting app (between Review and Reporting) -->
+    <!-- Cash Management sits in Community's Invoicing app, and moves to Enterprise's Accounting app where that exists -->
     <menuitem id="menu_cash_management_root" 
         name="Cash Management" 
-        parent="accountant.menu_accounting" 
+        parent="account.menu_finance" 
         sequence="10"
         groups="account.group_account_readonly,account.group_account_invoice"/>
+    <function model="res.company" name="_care_place_cash_menu"/>
 
     <menuitem id="menu_cash_sessions" 
         name="Cash Sessions" 

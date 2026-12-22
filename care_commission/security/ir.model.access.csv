@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_commission_plan_invoice,care.commission.plan invoice,model_care_commission_plan,account.group_account_invoice,1,0,0,0
+access_commission_plan_manager,care.commission.plan manager,model_care_commission_plan,account.group_account_manager,1,1,1,1
+access_commission_rule_invoice,care.commission.rule invoice,model_care_commission_rule,account.group_account_invoice,1,0,0,0
+access_commission_rule_manager,care.commission.rule manager,model_care_commission_rule,account.group_account_manager,1,1,1,1
+access_commission_report,care.commission.report,model_care_commission_report,account.group_account_invoice,1,0,0,0
