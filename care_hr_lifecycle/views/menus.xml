@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_processes" name="Processes" parent="hr.menu_hr_root" sequence="30"/>
+    <menuitem id="menu_my_steps" parent="menu_processes" action="care_my_step_action" sequence="10"/>
+    <menuitem id="menu_checklists" parent="menu_processes" action="care_checklist_action" sequence="20" groups="hr.group_hr_user"/>
+    <menuitem id="menu_requisitions" parent="menu_processes" action="care_job_requisition_action" sequence="30"/>
+    <menuitem id="menu_exit_trends" parent="menu_processes" action="care_exit_report_action" sequence="40" groups="hr.group_hr_user"/>
+    <menuitem id="menu_templates" parent="hr.menu_human_resources_configuration" action="care_checklist_template_action" sequence="90"/>
+</odoo>

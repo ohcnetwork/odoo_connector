@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="care_checklist_template_list" model="ir.ui.view">
+        <field name="name">care.checklist.template.list</field>
+        <field name="model">care.checklist.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="kind"/>
+                <field name="name"/>
+                <field name="job_ids" widget="many2many_tags"/>
+                <field name="department_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_checklist_template_form" model="ir.ui.view">
+        <field name="name">care.checklist.template.form</field>
+        <field name="model">care.checklist.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <h1><field name="name" placeholder="Hiring nurses"/></h1>
+                    <group>
+                        <group><field name="kind"/><field name="company_id" groups="base.group_multi_company"/><field name="active" widget="boolean_toggle"/></group>
+                        <group>
+                            <field name="job_ids" widget="many2many_tags" placeholder="Every position"/>
+                            <field name="department_ids" widget="many2many_tags" placeholder="Every department"/>
+                        </group>
+                    </group>
+                    <field name="step_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="instructions" optional="hide"/>
+                            <field name="responsible"/>
+                            <field name="user_id" optional="show" readonly="responsible not in ('user', 'hr')" required="responsible == 'user'"/>
+                            <field name="days"/>
+                            <field name="mandatory"/>
+                            <field name="needs_document"/>
+                            <field name="survey_id"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="care_checklist_template_action" model="ir.actions.act_window">
+        <field name="name">Process Rules</field>
+        <field name="res_model">care.checklist.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="care_checklist_list" model="ir.ui.view">
+        <field name="name">care.checklist.list</field>
+        <field name="model">care.checklist</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="job_id" optional="show"/>
+                <field name="date"/>
+                <field name="departure_reason_id" optional="hide"/>
+                <field name="feedback_score" optional="show" digits="[6, 0]"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'open'"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_checklist_form" model="ir.ui.view">
+        <field name="name">care.checklist.form</field>
+        <field name="model">care.checklist</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_complete" type="object" string="Complete" class="btn-primary" groups="hr.group_hr_user" invisible="state != 'open' or kind == 'exit'"/>
+                    <button name="action_complete" type="object" string="Release Staff" class="btn-primary" groups="hr.group_hr_user" invisible="state != 'open' or kind != 'exit'"
+                            confirm="Archive this employee and close their Odoo sign-in?"/>
+                    <button name="action_cancel" type="object" string="Cancel" groups="hr.group_hr_user" invisible="state != 'open'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="employee_id" invisible="not employee_id"/>
+                            <field name="applicant_id" invisible="not applicant_id" groups="hr_recruitment.group_hr_recruitment_user"/>
+                            <field name="department_id"/>
+                            <field name="job_id"/>
+                        </group>
+                        <group>
+                            <field name="date" string="Last Working Day" invisible="kind != 'exit'" readonly="state != 'open'"/>
+                            <field name="date" string="Started On" invisible="kind == 'exit'" readonly="state != 'open'"/>
+                            <field name="departure_reason_id" invisible="kind != 'exit'" readonly="state != 'open'"/>
+                            <field name="interview_on" invisible="kind != 'exit'"/>
+                            <field name="feedback_score" invisible="not feedback_score" digits="[6, 0]"/>
+                            <field name="progress" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <field name="step_ids">
+                        <list editable="bottom" decoration-muted="done" decoration-danger="not done and due_on and due_on &lt; current_date">
+                            <field name="name"/>
+                            <field name="user_id"/>
+                            <field name="due_on"/>
+                            <field name="mandatory"/>
+                            <field name="needs_document" optional="hide"/>
+                            <field name="document" filename="document_name"/>
+                            <field name="document_name" column_invisible="1"/>
+                            <field name="survey_id" column_invisible="1"/>
+                            <field name="note"/>
+                            <field name="done" widget="boolean"/>
+                            <button name="action_open_form" type="object" string="Open Form" invisible="not survey_id or done"/>
+                            <button name="action_done" type="object" string="Done" icon="fa-check" invisible="done"/>
+                            <button name="action_reopen" type="object" string="Reopen" icon="fa-undo" invisible="not done" groups="hr.group_hr_user"/>
+                        </list>
+                    </field>
+                    <field name="note" placeholder="Notes, for example from the exit interview" groups="hr.group_hr_user"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="care_checklist_pivot" model="ir.ui.view">
+        <field name="name">care.checklist.pivot</field>
+        <field name="model">care.checklist</field>
+        <field name="arch" type="xml">
+            <pivot><field name="department_id" type="row"/><field name="date" type="col" interval="month"/></pivot>
+        </field>
+    </record>
+    <record id="care_checklist_graph" model="ir.ui.view">
+        <field name="name">care.checklist.graph</field>
+        <field name="model">care.checklist</field>
+        <field name="arch" type="xml">
+            <graph><field name="date" interval="month"/><field name="departure_reason_id"/></graph>
+        </field>
+    </record>
+    <record id="care_checklist_search" model="ir.ui.view">
+        <field name="name">care.checklist.search</field>
+        <field name="model">care.checklist</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="department_id"/>
+                <filter name="open" string="In Progress" domain="[('state', '=', 'open')]"/>
+                <separator/>
+                <filter name="recruitment" string="Recruitment" domain="[('kind', '=', 'recruitment')]"/>
+                <filter name="induction" string="Induction" domain="[('kind', '=', 'induction')]"/>
+                <filter name="exit" string="Exit" domain="[('kind', '=', 'exit')]"/>
+                <separator/>
+                <filter name="date" date="date"/>
+                <group>
+                    <filter name="group_kind" string="Process" context="{'group_by': 'kind'}"/>
+                    <filter name="group_reason" string="Reason for Leaving" context="{'group_by': 'departure_reason_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="care_checklist_action" model="ir.actions.act_window">
+        <field name="name">Staff Processes</field>
+        <field name="res_model">care.checklist</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+    <record id="care_exit_report_action" model="ir.actions.act_window">
+        <field name="name">Exit Trends</field>
+        <field name="res_model">care.checklist</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="domain">[('kind', '=', 'exit')]</field>
+    </record>
+
+    <record id="care_checklist_step_list" model="ir.ui.view">
+        <field name="name">care.checklist.step.list</field>
+        <field name="model">care.checklist.step</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" editable="bottom" decoration-danger="due_on and due_on &lt; current_date">
+                <field name="person"/>
+                <field name="name" readonly="1"/>
+                <field name="instructions" readonly="1"/>
+                <field name="due_on" readonly="1"/>
+                <field name="needs_document" column_invisible="1"/>
+                <field name="document" filename="document_name"/>
+                <field name="document_name" column_invisible="1"/>
+                <field name="survey_id" column_invisible="1"/>
+                <field name="note"/>
+                <button name="action_open_form" type="object" string="Open Form" invisible="not survey_id"/>
+                <button name="action_done" type="object" string="Done" icon="fa-check" invisible="survey_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_my_step_action" model="ir.actions.act_window">
+        <field name="name">My Steps</field>
+        <field name="res_model">care.checklist.step</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('user_id', '=', uid), ('done', '=', False), ('state', '=', 'open')]</field>
+    </record>
+</odoo>

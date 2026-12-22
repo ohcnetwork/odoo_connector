@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="checklist_user_rule" model="ir.rule">
+        <field name="name">Staff process: mine, or with a step for me</field>
+        <field name="model_id" ref="model_care_checklist"/>
+        <field name="domain_force">['|', ('step_ids.user_id', '=', user.id), ('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="checklist_hr_rule" model="ir.rule">
+        <field name="name">Staff process: HR</field>
+        <field name="model_id" ref="model_care_checklist"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="checklist_company_rule" model="ir.rule">
+        <field name="name">Staff process: multi-company</field>
+        <field name="model_id" ref="model_care_checklist"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="step_user_rule" model="ir.rule">
+        <field name="name">Staff process step: mine</field>
+        <field name="model_id" ref="model_care_checklist_step"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="step_hr_rule" model="ir.rule">
+        <field name="name">Staff process step: HR</field>
+        <field name="model_id" ref="model_care_checklist_step"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="requisition_user_rule" model="ir.rule">
+        <field name="name">Requisition: the ones I made</field>
+        <field name="model_id" ref="model_care_job_requisition"/>
+        <field name="domain_force">[('requested_by_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="requisition_hr_rule" model="ir.rule">
+        <field name="name">Requisition: HR</field>
+        <field name="model_id" ref="model_care_job_requisition"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="requisition_company_rule" model="ir.rule">
+        <field name="name">Requisition: multi-company</field>
+        <field name="model_id" ref="model_care_job_requisition"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

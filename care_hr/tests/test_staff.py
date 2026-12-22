@@ -1,5 +1,6 @@
 import base64
 import json
+from datetime import date, timedelta
 
 from odoo import Command
 from odoo.exceptions import UserError
@@ -78,3 +79,14 @@ class TestStaff(HttpCase):
         status, body = self.call("/api/care/hr/self-service?x_care_id=nurse")
         self.assertEqual((status, body["employee"]["department"]), (200, "Ward 1"))
         self.assertEqual(self.call("/api/care/hr/self-service?x_care_id=nobody")[0], 404)
+
+    def test_expiring_documents_are_announced_once(self):
+        employee = self.env["hr.employee"].create({"name": "Nurse", "user_id": self.env.user.copy({"login": "nurse", "name": "Nurse"}).id})
+        Document = self.env["care.staff.document"]
+        Document.create({"employee_id": employee.id, "name": "Nursing Council", "expires_on": date.today() + timedelta(days=10)})
+        Document.create({"employee_id": employee.id, "name": "HPR", "expires_on": date.today() + timedelta(days=90)})
+        Document._remind_expiring()
+        Document._remind_expiring()
+        messages = self.env["mail.message"].search([("partner_ids", "in", employee.user_id.partner_id.ids), ("subject", "=", "A staff document is about to expire")])
+        self.assertEqual(len(messages), 1)
+        self.assertIn("Nursing Council", messages.body)

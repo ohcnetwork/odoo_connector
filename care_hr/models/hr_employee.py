@@ -1,3 +1,5 @@
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -46,6 +48,9 @@ class HrEmployee(models.Model):
             return ["|", ("staff_number", operator, value), *domain]
         return domain
 
+    care_document_ids = fields.One2many("care.staff.document", "employee_id", string="Staff File", groups="hr.group_hr_user")
+    care_family_ids = fields.One2many("care.staff.family", "employee_id", string="Family", groups="hr.group_hr_user")
+
     # === CARE ===
     @api.model
     def _care_upsert(self, data):
@@ -75,7 +80,7 @@ class HrEmployee(models.Model):
         if employee:
             employee.write(vals)
         else:
-            employee = self.create({**vals, "x_care_id": data.x_care_id, "user_id": user.id})
+            employee = self.with_context(care_existing_staff=data.existing).create({**vals, "x_care_id": data.x_care_id, "user_id": user.id})
         if user and not employee.user_id:
             employee.user_id = user
         return employee
@@ -91,6 +96,15 @@ class HrEmployee(models.Model):
         elif department.name != vals["name"] or department.parent_id.id != vals["parent_id"]:
             department.write(vals)
         return department.id
+
+    def _care_notify(self, subject, body):
+        """Tell staff something, by Odoo inbox or email as each has chosen, and by email when they have no user."""
+        if isinstance(body, list):
+            body = Markup("<ul>%s</ul>") % Markup("").join(Markup("<li>%s</li>") % line for line in body)
+        for employee in self.sudo():
+            partner = employee.user_id.partner_id or employee.work_contact_id
+            if partner:
+                partner.message_notify(subject=subject, body=body, partner_ids=partner.ids, email_layout_xmlid="mail.mail_notification_light")
 
     def _care_self_service(self):
         """What Care shows staff about themselves. Other Care HR add-ons add their part."""

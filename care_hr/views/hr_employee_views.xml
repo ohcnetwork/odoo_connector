@@ -14,6 +14,13 @@
                 <field name="staff_number"/>
                 <field name="care_roles" invisible="not care_roles"/>
             </xpath>
+            <xpath expr="//page[@name='personal_information']" position="after">
+                <page name="care_staff_file" string="Staff File" groups="hr.group_hr_user">
+                    <field name="care_document_ids" context="{'default_employee_id': id}"/>
+                    <separator string="Family"/>
+                    <field name="care_family_ids"/>
+                </page>
+            </xpath>
         </field>
     </record>
     <record id="view_employee_tree" model="ir.ui.view">

@@ -29,6 +29,8 @@ class EmployeeData(BaseModel):
     departments: list[DepartmentData] = []
     roles: list[str] = []
     retired: bool = False
+    # Sent when all users are synced at once: they already work here, so nothing for new staff should start
+    existing: bool = False
 
 
 def care_api(handler):

@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_care_checklist_template_hr,care_checklist_template hr,model_care_checklist_template,hr.group_hr_user,1,0,0,0
+access_care_checklist_template_manager,care_checklist_template manager,model_care_checklist_template,hr.group_hr_manager,1,1,1,1
+access_care_checklist_template_step_hr,care_checklist_template_step hr,model_care_checklist_template_step,hr.group_hr_user,1,0,0,0
+access_care_checklist_template_step_manager,care_checklist_template_step manager,model_care_checklist_template_step,hr.group_hr_manager,1,1,1,1
+access_care_checklist_user,care_checklist user,model_care_checklist,base.group_user,1,0,0,0
+access_care_checklist_hr,care_checklist hr,model_care_checklist,hr.group_hr_user,1,1,1,1
+access_care_checklist_step_user,care_checklist_step user,model_care_checklist_step,base.group_user,1,1,0,0
+access_care_checklist_step_hr,care_checklist_step hr,model_care_checklist_step,hr.group_hr_user,1,1,1,1
+access_care_job_requisition_user,care_job_requisition user,model_care_job_requisition,base.group_user,1,1,1,0
+access_care_job_requisition_hr,care_job_requisition hr,model_care_job_requisition,hr.group_hr_user,1,1,1,1

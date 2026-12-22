@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A starting point. Hospitals change these under Process Rules. -->
+<odoo noupdate="1">
+    <record id="induction_survey" model="survey.survey">
+        <field name="title">Induction feedback</field>
+        <field name="access_mode">token</field>
+        <field name="users_can_go_back" eval="True"/>
+    </record>
+    <record id="induction_question_1" model="survey.question">
+        <field name="survey_id" ref="induction_survey"/>
+        <field name="sequence">1</field>
+        <field name="title">How well did the induction prepare you for your work?</field>
+        <field name="question_type">scale</field>
+        <field name="scale_min">1</field>
+        <field name="scale_max">5</field>
+        <field name="constr_mandatory" eval="True"/>
+    </record>
+    <record id="induction_question_2" model="survey.question">
+        <field name="survey_id" ref="induction_survey"/>
+        <field name="sequence">2</field>
+        <field name="title">How clear are your duties to you?</field>
+        <field name="question_type">scale</field>
+        <field name="scale_min">1</field>
+        <field name="scale_max">5</field>
+        <field name="constr_mandatory" eval="True"/>
+    </record>
+    <record id="induction_question_3" model="survey.question">
+        <field name="survey_id" ref="induction_survey"/>
+        <field name="sequence">3</field>
+        <field name="title">What should we improve?</field>
+        <field name="question_type">text_box</field>
+    </record>
+    <record id="template_recruitment" model="care.checklist.template">
+        <field name="name">Hiring staff</field>
+        <field name="kind">recruitment</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="template_recruitment_1" model="care.checklist.template.step">
+        <field name="template_id" ref="template_recruitment"/>
+        <field name="sequence">1</field>
+        <field name="name">Screen the application</field>
+        <field name="days">2</field>
+        <field name="responsible">hr</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+    </record>
+    <record id="template_recruitment_2" model="care.checklist.template.step">
+        <field name="template_id" ref="template_recruitment"/>
+        <field name="sequence">2</field>
+        <field name="name">Hold the interview</field>
+        <field name="days">7</field>
+        <field name="responsible">manager</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+    </record>
+    <record id="template_recruitment_3" model="care.checklist.template.step">
+        <field name="template_id" ref="template_recruitment"/>
+        <field name="sequence">3</field>
+        <field name="name">Collect registration and education certificates</field>
+        <field name="days">10</field>
+        <field name="responsible">hr</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="True"/>
+    </record>
+    <record id="template_recruitment_4" model="care.checklist.template.step">
+        <field name="template_id" ref="template_recruitment"/>
+        <field name="sequence">4</field>
+        <field name="name">Verify background and previous employment</field>
+        <field name="days">14</field>
+        <field name="responsible">hr</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+    </record>
+    <record id="template_recruitment_5" model="care.checklist.template.step">
+        <field name="template_id" ref="template_recruitment"/>
+        <field name="sequence">5</field>
+        <field name="name">Agree and sign the offer</field>
+        <field name="days">18</field>
+        <field name="responsible">hr</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="True"/>
+    </record>
+    <record id="template_recruitment_6" model="care.checklist.template.step">
+        <field name="template_id" ref="template_recruitment"/>
+        <field name="sequence">6</field>
+        <field name="name">Check medical fitness</field>
+        <field name="days">20</field>
+        <field name="responsible">hr</field>
+        <field name="mandatory" eval="False"/>
+        <field name="needs_document" eval="True"/>
+    </record>
+    <record id="template_induction" model="care.checklist.template">
+        <field name="name">Welcoming new staff</field>
+        <field name="kind">induction</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="template_induction_1" model="care.checklist.template.step">
+        <field name="template_id" ref="template_induction"/>
+        <field name="sequence">1</field>
+        <field name="name">Read the hospital policies and the patient rights charter</field>
+        <field name="days">1</field>
+        <field name="responsible">employee</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+    </record>
+    <record id="template_induction_2" model="care.checklist.template.step">
+        <field name="template_id" ref="template_induction"/>
+        <field name="sequence">2</field>
+        <field name="name">Set up Care access and show the system</field>
+        <field name="days">1</field>
+        <field name="responsible">hr</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+    </record>
+    <record id="template_induction_3" model="care.checklist.template.step">
+        <field name="template_id" ref="template_induction"/>
+        <field name="sequence">3</field>
+        <field name="name">Fire, safety and infection control orientation</field>
+        <field name="days">3</field>
+        <field name="responsible">manager</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+    </record>
+    <record id="template_induction_4" model="care.checklist.template.step">
+        <field name="template_id" ref="template_induction"/>
+        <field name="sequence">4</field>
+        <field name="name">Tour of the department and handover of duties</field>
+        <field name="days">3</field>
+        <field name="responsible">manager</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+    </record>
+    <record id="template_induction_5" model="care.checklist.template.step">
+        <field name="template_id" ref="template_induction"/>
+        <field name="sequence">5</field>
+        <field name="name">Give feedback on the induction</field>
+        <field name="days">14</field>
+        <field name="responsible">employee</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+        <field name="survey_id" ref="induction_survey"/>
+    </record>
+    <record id="template_exit" model="care.checklist.template">
+        <field name="name">Releasing staff</field>
+        <field name="kind">exit</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="template_exit_1" model="care.checklist.template.step">
+        <field name="template_id" ref="template_exit"/>
+        <field name="sequence">1</field>
+        <field name="name">Accept the resignation</field>
+        <field name="days">-14</field>
+        <field name="responsible">manager</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="True"/>
+    </record>
+    <record id="template_exit_2" model="care.checklist.template.step">
+        <field name="template_id" ref="template_exit"/>
+        <field name="sequence">2</field>
+        <field name="name">Hand over work and knowledge</field>
+        <field name="days">-3</field>
+        <field name="responsible">manager</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+    </record>
+    <record id="template_exit_3" model="care.checklist.template.step">
+        <field name="template_id" ref="template_exit"/>
+        <field name="sequence">3</field>
+        <field name="name">Hold the exit interview</field>
+        <field name="days">-2</field>
+        <field name="responsible">hr</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+    </record>
+    <record id="template_exit_4" model="care.checklist.template.step">
+        <field name="template_id" ref="template_exit"/>
+        <field name="sequence">4</field>
+        <field name="name">Return ID card, keys and equipment</field>
+        <field name="days">0</field>
+        <field name="responsible">manager</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+    </record>
+    <record id="template_exit_5" model="care.checklist.template.step">
+        <field name="template_id" ref="template_exit"/>
+        <field name="sequence">5</field>
+        <field name="name">Deactivate the Care account</field>
+        <field name="days">0</field>
+        <field name="responsible">hr</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+    </record>
+    <record id="template_exit_6" model="care.checklist.template.step">
+        <field name="template_id" ref="template_exit"/>
+        <field name="sequence">6</field>
+        <field name="name">Clear dues and final settlement</field>
+        <field name="days">0</field>
+        <field name="responsible">hr</field>
+        <field name="mandatory" eval="True"/>
+        <field name="needs_document" eval="False"/>
+    </record>
+    <record id="template_exit_7" model="care.checklist.template.step">
+        <field name="template_id" ref="template_exit"/>
+        <field name="sequence">7</field>
+        <field name="name">Give the relieving and experience letters</field>
+        <field name="days">3</field>
+        <field name="responsible">hr</field>
+        <field name="mandatory" eval="False"/>
+        <field name="needs_document" eval="True"/>
+    </record>
+</odoo>

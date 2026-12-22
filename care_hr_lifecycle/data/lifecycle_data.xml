@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_overdue_steps" model="ir.cron">
+        <field name="name">Care: remind about due staff process steps</field>
+        <field name="model_id" ref="model_care_checklist_step"/>
+        <field name="state">code</field>
+        <field name="code">model._remind_overdue()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

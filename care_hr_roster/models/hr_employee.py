@@ -1,21 +1,10 @@
 from datetime import timedelta
 
-from markupsafe import Markup
-
 from odoo import fields, models
 
 
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
-
-    def _care_notify(self, subject, body):
-        """Tell staff something, by Odoo inbox or email as each has chosen, and by email when they have no user."""
-        if isinstance(body, list):
-            body = Markup("<ul>%s</ul>") % Markup("").join(Markup("<li>%s</li>") % line for line in body)
-        for employee in self.sudo():
-            partner = employee.user_id.partner_id or employee.work_contact_id
-            if partner:
-                partner.message_notify(subject=subject, body=body, partner_ids=partner.ids, email_layout_xmlid="mail.mail_notification_light")
 
     def _care_self_service(self):
         today = fields.Date.context_today(self)
