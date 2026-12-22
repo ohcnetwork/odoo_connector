@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.care.vendor</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='account']" position="inside">
+                <block title="Supplier Payments">
+                    <setting help="Plan a payment for each posted bill, by the supplier's schedule."><field name="care_auto_schedule"/><field name="care_payment_journal_id"/></setting>
+                    <setting string="Pay Through" help="How approved NEFT, RTGS, IMPS and UPI payments are made.">
+                        <field name="care_payout_gateway"/>
+                        <group invisible="care_payout_gateway != 'razorpayx'" groups="base.group_system">
+                            <field name="care_razorpayx_account"/>
+                            <field name="care_razorpayx_key"/>
+                            <field name="care_razorpayx_secret" password="True"/>
+                            <field name="care_razorpayx_webhook_secret" password="True"/>
+                        </group>
+                    </setting>
+                    <setting help="When a bill is accepted, and when a payment is planned, made or delayed."><field name="care_notify_email"/></setting>
+                    <setting help="Uses the SMS provider set up in Odoo."><field name="care_notify_sms"/></setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

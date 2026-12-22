@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="care_bill_rule_company_rule" model="ir.rule">
+        <field name="name">care_bill_rule: multi-company</field>
+        <field name="model_id" ref="model_care_bill_rule"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="care_vendor_payment_company_rule" model="ir.rule">
+        <field name="name">care_vendor_payment: multi-company</field>
+        <field name="model_id" ref="model_care_vendor_payment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="care_open_item_company_rule" model="ir.rule">
+        <field name="name">care_open_item: multi-company</field>
+        <field name="model_id" ref="model_care_open_item"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

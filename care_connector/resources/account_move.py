@@ -343,6 +343,11 @@ class AccountUtility:
                 "discount_group_id"
             ]
 
+        if item.ordered_quantity is not None:
+            invoice_line_vals["x_ordered_qty"] = item.ordered_quantity
+        if item.order_reference:
+            invoice_line_vals["x_order_reference"] = item.order_reference
+
         if commission_user_id:
             invoice_line_vals["commission_user_id"] = commission_user_id
 

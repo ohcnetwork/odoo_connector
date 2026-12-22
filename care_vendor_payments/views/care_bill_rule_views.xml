@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="care_bill_rule_list" model="ir.ui.view">
+        <field name="name">care.bill.rule.list</field>
+        <field name="model">care.bill.rule</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="check"/>
+                <field name="action"/>
+                <field name="tolerance" invisible="check != 'quantity'"/>
+                <field name="days" invisible="check != 'old'"/>
+                <field name="amount" invisible="check != 'approval'"/>
+                <field name="partner_ids" widget="many2many_tags"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_bill_rule_action" model="ir.actions.act_window">
+        <field name="name">Supplier Bill Rules</field>
+        <field name="res_model">care.bill.rule</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+    <menuitem id="menu_bill_rule" parent="account.menu_finance_configuration" action="care_bill_rule_action" groups="account.group_account_manager" sequence="60"/>
+</odoo>

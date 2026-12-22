@@ -14,6 +14,9 @@ class InvoiceItem(BaseModel):
     agent_id: str | None = None
     discounts: list[InvoiceDiscounts] | None = None
     free_qty: float = 0.0
+    # What was ordered on this vendor bill line, and the purchase order's name in Care
+    ordered_quantity: float | None = None
+    order_reference: str | None = None
 
 
 class BillType(Enum):

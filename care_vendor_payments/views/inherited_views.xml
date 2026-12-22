@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form" model="ir.ui.view">
+        <field name="name">account.move.form.care.vendor</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_care_approve" type="object" string="Approve Bill" groups="account.group_account_manager" invisible="move_type != 'in_invoice' or state != 'draft' or care_approved_by_id"/>
+                <button name="action_care_schedule" type="object" string="Plan Payment" groups="account.group_account_invoice" invisible="move_type != 'in_invoice' or state != 'posted' or payment_state in ('paid', 'in_payment', 'reversed')"/>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert" invisible="not care_bill_problems"><field name="care_bill_problems"/></div>
+            </xpath>
+            <xpath expr="//page[@id='other_tab']" position="before">
+                <page string="Planned Payments" name="care_payments" invisible="move_type != 'in_invoice' or not care_payment_ids">
+                    <field name="care_approved_by_id" invisible="not care_approved_by_id"/>
+                    <field name="care_payment_ids" readonly="1"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_partner_form" model="ir.ui.view">
+        <field name="name">res.partner.form.care.vendor</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='accounting']" position="inside">
+                <group string="Supplier Payments" name="care_supplier" groups="account.group_account_invoice,account.group_account_readonly">
+                    <group>
+                        <field name="care_payment_mode"/>
+                        <field name="care_upi_id" invisible="care_payment_mode != 'upi'"/>
+                        <field name="care_no_notices"/>
+                    </group>
+                    <group>
+                        <field name="care_schedule"/>
+                        <field name="care_schedule_days" invisible="care_schedule != 'days'"/>
+                        <field name="care_schedule_weekday" invisible="care_schedule != 'weekly'"/>
+                        <field name="care_schedule_day" invisible="care_schedule != 'monthly'"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_partner_bank_form" model="ir.ui.view">
+        <field name="name">res.partner.bank.form.care</field>
+        <field name="model">res.partner.bank</field>
+        <field name="inherit_id" ref="base.view_partner_bank_form"/>
+        <field name="arch" type="xml">
+            <field name="acc_number" position="after"><field name="care_ifsc"/></field>
+        </field>
+    </record>
+</odoo>

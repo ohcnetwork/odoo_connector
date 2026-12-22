@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="care_vendor_payment_list" model="ir.ui.view">
+        <field name="name">care.vendor.payment.list</field>
+        <field name="model">care.vendor.payment</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'failed'" decoration-muted="state == 'cancelled'">
+                <header>
+                    <button name="action_approve" type="object" string="Approve" groups="account.group_account_manager"/>
+                    <button name="action_pay" type="object" string="Pay Now" confirm="Pay the chosen suppliers now?"/>
+                    <button name="action_bank_file" type="object" string="Bank File"/>
+                </header>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <field name="bill_number" optional="show"/>
+                <field name="due_on" optional="show"/>
+                <field name="mode"/>
+                <field name="amount" sum="Total"/>
+                <field name="reference" optional="show"/>
+                <field name="error" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'paid'" decoration-info="state in ('approved', 'processing')" decoration-danger="state == 'failed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_vendor_payment_form" model="ir.ui.view">
+        <field name="name">care.vendor.payment.form</field>
+        <field name="model">care.vendor.payment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state not in ('planned', 'failed')" groups="account.group_account_manager"/>
+                    <button name="action_pay" type="object" string="Pay Now" class="btn-primary" invisible="state != 'approved'" confirm="Pay this supplier now?"/>
+                    <button name="action_mark_paid" type="object" string="Mark as Paid" class="btn-primary" invisible="state != 'processing' or gateway != 'manual'"/>
+                    <button name="action_mark_failed" type="object" string="Not Paid" invisible="state != 'processing' or gateway != 'manual'"/>
+                    <button name="action_refresh" type="object" string="Check Status" invisible="state != 'processing' or gateway == 'manual'"/>
+                    <button name="action_withdraw" type="object" string="Withdraw Approval" invisible="state != 'approved'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('planned', 'approved', 'failed')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="planned,approved,processing,paid"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not error"><field name="error"/></div>
+                    <h1><field name="name" placeholder="New"/></h1>
+                    <field name="gateway" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="move_id" readonly="state not in ('planned', 'failed')"/>
+                            <field name="partner_id"/>
+                            <field name="bill_number"/>
+                            <field name="due_on"/>
+                            <field name="amount" readonly="state not in ('planned', 'failed')"/>
+                            <field name="date" readonly="state not in ('planned', 'failed')"/>
+                        </group>
+                        <group>
+                            <field name="mode" readonly="state not in ('planned', 'failed')"/>
+                            <field name="bank_id" invisible="mode not in ('neft', 'rtgs', 'imps', 'wire')" readonly="state not in ('planned', 'failed')"/>
+                            <field name="upi_id" invisible="mode != 'upi'" readonly="state not in ('planned', 'failed')"/>
+                            <field name="journal_id" readonly="state not in ('planned', 'failed')"/>
+                            <field name="reference" readonly="state != 'processing' or gateway != 'manual'"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="paid_on" invisible="not paid_on"/>
+                            <field name="payment_id" invisible="not payment_id"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="care_vendor_payment_calendar" model="ir.ui.view">
+        <field name="name">care.vendor.payment.calendar</field>
+        <field name="model">care.vendor.payment</field>
+        <field name="arch" type="xml">
+            <calendar date_start="date" color="partner_id" mode="month" quick_create="0"><field name="partner_id"/><field name="amount"/><field name="state"/></calendar>
+        </field>
+    </record>
+    <record id="care_vendor_payment_search" model="ir.ui.view">
+        <field name="name">care.vendor.payment.search</field>
+        <field name="model">care.vendor.payment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <field name="reference"/>
+                <filter name="to_approve" string="To Approve" domain="[('state', '=', 'planned')]"/>
+                <filter name="open" string="Not Paid Yet" domain="[('state', 'in', ('planned', 'approved', 'processing', 'failed'))]"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <separator/>
+                <filter name="date" date="date"/>
+                <filter name="group_partner" string="Supplier" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_mode" string="Mode" context="{'group_by': 'mode'}"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="care_vendor_payment_action" model="ir.actions.act_window">
+        <field name="name">Supplier Payments</field>
+        <field name="res_model">care.vendor.payment</field>
+        <field name="view_mode">list,form,calendar</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+    <menuitem id="menu_vendor_payment" parent="account.menu_finance_payables" action="care_vendor_payment_action" groups="account.group_account_invoice,account.group_account_readonly" sequence="25"/>
+</odoo>

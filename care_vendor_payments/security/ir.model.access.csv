@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_care_bill_rule_invoice,care_bill_rule invoice,model_care_bill_rule,account.group_account_invoice,1,0,0,0
+access_care_bill_rule_manager,care_bill_rule manager,model_care_bill_rule,account.group_account_manager,1,1,1,1
+access_care_vendor_payment_readonly,care_vendor_payment readonly,model_care_vendor_payment,account.group_account_readonly,1,0,0,0
+access_care_vendor_payment_invoice,care_vendor_payment invoice,model_care_vendor_payment,account.group_account_invoice,1,1,1,1
+access_care_open_item_readonly,care_open_item readonly,model_care_open_item,account.group_account_readonly,1,0,0,0
+access_care_open_item_invoice,care_open_item invoice,model_care_open_item,account.group_account_invoice,1,0,0,0

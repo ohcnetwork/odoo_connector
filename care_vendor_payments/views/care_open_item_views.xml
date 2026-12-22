@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="care_open_item_list" model="ir.ui.view">
+        <field name="name">care.open.item.list</field>
+        <field name="model">care.open.item</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="days_late &gt; 0">
+                <field name="partner_id"/><field name="move_id"/><field name="date"/><field name="due_on"/><field name="days_late"/><field name="age"/>
+                <field name="amount" sum="Total"/><field name="residual" sum="Total"/><field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_open_item_pivot" model="ir.ui.view">
+        <field name="name">care.open.item.pivot</field>
+        <field name="model">care.open.item</field>
+        <field name="arch" type="xml">
+            <pivot><field name="partner_id" type="row"/><field name="age" type="col"/><field name="residual" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="care_open_item_search" model="ir.ui.view">
+        <field name="name">care.open.item.search</field>
+        <field name="model">care.open.item</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <filter name="payable" string="Owed to Suppliers" domain="[('kind', '=', 'payable')]"/>
+                <filter name="receivable" string="Owed by Customers" domain="[('kind', '=', 'receivable')]"/>
+                <separator/>
+                <filter name="late" string="Late" domain="[('days_late', '&gt;', 0)]"/>
+                <filter name="group_partner" string="Partner" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_age" string="Late By" context="{'group_by': 'age'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="care_payable_action" model="ir.actions.act_window">
+        <field name="name">Payables by Age</field>
+        <field name="res_model">care.open.item</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="context">{'search_default_payable': 1}</field>
+    </record>
+    <record id="care_receivable_action" model="ir.actions.act_window">
+        <field name="name">Receivables by Age</field>
+        <field name="res_model">care.open.item</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="context">{'search_default_receivable': 1}</field>
+    </record>
+    <menuitem id="menu_payable" parent="account.menu_finance_reports" action="care_payable_action" groups="account.group_account_invoice,account.group_account_readonly" sequence="30"/>
+    <menuitem id="menu_receivable" parent="account.menu_finance_reports" action="care_receivable_action" groups="account.group_account_invoice,account.group_account_readonly" sequence="31"/>
+</odoo>

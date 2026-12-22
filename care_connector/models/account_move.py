@@ -31,6 +31,8 @@ class AccountMoveLines(models.Model):
     x_care_id = fields.Char(string="Care Charge Item ID")
     received_qty = fields.Float(string="Quantity", store=True)
     free_qty = fields.Float(string="Free Quantity")
+    x_ordered_qty = fields.Float(string="Ordered Quantity", readonly=True)
+    x_order_reference = fields.Char(string="Purchase Order in Care", readonly=True)
 
     @api.onchange("received_qty", "free_qty")
     def _onchange_received_qty(self):
