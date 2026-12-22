@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form" model="ir.ui.view">
+        <field name="name">hr.employee.form.care</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_care_give_access" type="object" string="Give Odoo Access" groups="hr.group_hr_manager"
+                        invisible="not user_id or not share" confirm="Email this person a link to set their Odoo password?"/>
+                <field name="share" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='department_id']" position="before">
+                <field name="staff_number"/>
+                <field name="care_roles" invisible="not care_roles"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_employee_tree" model="ir.ui.view">
+        <field name="name">hr.employee.list.care</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="before">
+                <field name="staff_number" optional="show"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_employee_filter" model="ir.ui.view">
+        <field name="name">hr.employee.search.care</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="staff_number"/>
+            </field>
+        </field>
+    </record>
+</odoo>

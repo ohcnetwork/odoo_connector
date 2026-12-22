@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_staff_number" model="ir.sequence">
+        <field name="name">Staff number</field>
+        <field name="code">care.staff.number</field>
+        <field name="prefix">EMP</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>
