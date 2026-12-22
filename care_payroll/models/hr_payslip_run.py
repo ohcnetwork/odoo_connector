@@ -50,8 +50,8 @@ class HrPayslipRun(models.Model):
             if not employee.care_uan:
                 missing.append(employee.name)
                 continue
-            epf_wages = round(min(total["BASIC"], company.care_pf_ceiling))
-            eps_wages = round(min(total["BASIC"], company.care_eps_ceiling))
+            epf_wages = slip._care_pf_wages(company.care_pf_ceiling)
+            eps_wages = slip._care_pf_wages(company.care_eps_ceiling)
             eps_share = round(eps_wages * company.care_eps_rate / 100)
             unpaid_days = round(sum(slip.worked_days_line_ids.filtered(lambda line: line.code == "LOP").mapped("number_of_days")))
             rows.append(

@@ -29,11 +29,27 @@ class AccountMove(models.Model):
                 move._care_schedule()
         return posted
 
+    @api.model
+    def _care_check_approval_fields(self, vals):
+        if not self.env.su and {"care_approved_by_id", "care_approved_amount"} & set(vals):
+            raise AccessError(self.env._("Use the button to approve a bill."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._care_check_approval_fields(vals)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._care_check_approval_fields(vals)
+        return super().write(vals)
+
     def action_care_approve(self):
         if not self.env.user.has_group("account.group_account_manager"):
             raise AccessError(self.env._("Only an accounting administrator can approve bills."))
+        self.check_access("write")
         for move in self:
-            move.write({"care_approved_by_id": self.env.uid, "care_approved_amount": move.amount_total})
+            move.sudo().write({"care_approved_by_id": self.env.uid, "care_approved_amount": move.amount_total})
 
     def _care_schedule(self):
         """Plan the payment of what isn't planned yet."""

@@ -130,6 +130,18 @@ class TestPayroll(AccountTestInvoicingCommon, HttpCase):
             ],
         )
 
+    def test_pf_return_with_a_raise(self):
+        raised = self._employee("Raised", 22000, care_uan="100200300402")
+        raised.create_version({"date_version": date(2026, 10, 19), "wage": 100000})
+        self.env.invalidate_all()
+        run = self._batch(raised)
+        run.action_care_confirm()
+        run.action_care_ecr()
+        epf_wages, pf = (int(base64.b64decode(run.care_ecr_file).decode().split("#~#")[column]) for column in (3, 6))
+        # 6,000 basic before the raise, and after it 10 of 22 days of the 25,000 ceiling
+        self.assertEqual((epf_wages, pf), (17364, 2084))
+        self.assertEqual(-round(self._total(run.slip_ids)["PF"]), pf)
+
     def test_staff_see_only_their_own_confirmed_payslips(self):
         run = self._batch(self.anita + self._employee("Doctor", 100000))
         mine = run.slip_ids.filtered(lambda slip: slip.employee_id == self.anita)

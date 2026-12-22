@@ -114,6 +114,21 @@ class HrPayslip(models.Model):
                     lines.append({"name": payslip_input.name, "code": payslip_input.code, "contract_id": contract.id})
         return lines
 
+    def _care_share(self, contract):
+        """This contract's part of the days on the payslip."""
+        lines = self.worked_days_line_ids.filtered(lambda line: line.code == "WORK100")
+        worked_all = sum(lines.mapped("number_of_days"))
+        return sum(lines.filtered(lambda line: line.contract_id == contract).mapped("number_of_days")) / worked_all if worked_all else 1
+
+    def _care_pf_wages(self, ceiling):
+        """The wages PF was taken from. Like the salary rule, each contract gets its part of the ceiling."""
+        self.ensure_one()
+        wages = 0
+        for contract in self.line_ids.filtered(lambda line: line.code == "PF").contract_id:
+            basic = sum(self.line_ids.filtered(lambda line: line.code == "BASIC" and line.contract_id == contract).mapped("total"))
+            wages += min(basic, ceiling * self._care_share(contract))
+        return round(wages)
+
     def get_current_contract_dict(self, contract, contracts):
         """
         What the Indian salary rules read as `current_contract`. A raise in the middle of the month gives a payslip
@@ -128,13 +143,12 @@ class HrPayslip(models.Model):
             return sum(lines.filtered(lambda line: line.code == code).mapped(field))
 
         month, worked = total("MONTH"), total("WORK100")
-        worked_all = sum(self.worked_days_line_ids.filtered(lambda line: line.code == "WORK100").mapped("number_of_days"))
         month_hours = total("MONTH", "number_of_hours")
         inputs = self.input_line_ids.filtered(lambda line: line.contract_id == contract)
         return {
             **res,
             "paid_ratio": max(0, min(1, (worked - total("LOP")) / month)) if month else 0,
-            "share": worked / worked_all if worked_all else 1,
+            "share": self._care_share(contract),
             "hourly_wage": contract.wage / month_hours if month_hours else 0,
             "overtime_hours": total("OVERTIME", "number_of_hours"),
             "bonus": sum(inputs.filtered(lambda line: line.code == "BONUS").mapped("amount")),

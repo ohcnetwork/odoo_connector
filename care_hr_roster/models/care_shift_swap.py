@@ -13,7 +13,8 @@ class CareShiftSwap(models.Model):
         string="Request", required=True, default="swap",
     )
     shift_id = fields.Many2one("care.shift", string="My Shift", required=True, ondelete="cascade")
-    employee_id = fields.Many2one(related="shift_id.employee_id", string="Requested By", store=True, related_sudo=True)
+    # Who had the shift when it was chosen. It doesn't follow the shift to its next owner
+    employee_id = fields.Many2one("hr.employee", string="Requested By", compute="_compute_employee_id", store=True)
     department_id = fields.Many2one(related="shift_id.department_id", store=True)
     colleague_id = fields.Many2one("hr.employee", domain="[('department_id', '=', department_id)]")
     colleague_shift_id = fields.Many2one("care.shift", string="Their Shift", ondelete="cascade")
@@ -30,6 +31,11 @@ class CareShiftSwap(models.Model):
     is_mine = fields.Boolean(compute="_compute_role")
     is_colleague = fields.Boolean(compute="_compute_role")
     is_manager = fields.Boolean(compute="_compute_role")
+
+    @api.depends("shift_id")
+    def _compute_employee_id(self):
+        for request in self:
+            request.employee_id = request.shift_id.employee_id
 
     @api.depends_context("uid")
     @api.depends("shift_id", "colleague_id")
@@ -52,14 +58,14 @@ class CareShiftSwap(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        requests = super().create([{key: value for key, value in vals.items() if key not in ("state", "decided_by_id")} for vals in vals_list])
+        requests = super().create([{key: value for key, value in vals.items() if key not in ("state", "decided_by_id", "employee_id")} for vals in vals_list])
         for request in requests:
             if not request.is_mine and not request.is_manager:
                 raise AccessError(self.env._("You can only ask to change your own shifts."))
         return requests
 
     def write(self, vals):
-        if not self.env.su and {"state", "decided_by_id"} & set(vals):
+        if not self.env.su and {"state", "decided_by_id", "employee_id"} & set(vals):
             raise AccessError(self.env._("Use the buttons to answer a request."))
         if not self.env.su and any(request.state != "draft" for request in self):
             raise UserError(self.env._("This request was already sent. Cancel it and make a new one."))

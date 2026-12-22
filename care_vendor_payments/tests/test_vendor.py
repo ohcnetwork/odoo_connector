@@ -66,6 +66,8 @@ class TestVendor(AccountTestInvoicingCommon, HttpCase):
             big.action_post()
         with self.assertRaises(AccessError):
             big.with_user(self.clerk).action_care_approve()
+        with self.assertRaises(AccessError):
+            big.with_user(self.clerk).write({"care_approved_by_id": self.clerk.id, "care_approved_amount": big.amount_total})
         big.action_care_approve()
         big.invoice_line_ids.price_unit = 300000
         with self.assertRaisesRegex(UserError, "Needs approval"):
@@ -174,6 +176,27 @@ class TestVendor(AccountTestInvoicingCommon, HttpCase):
         self._webhook(event, "hook")
         payment.invalidate_recordset()
         self.assertEqual((payment.state, payment.error, payment.move_id.amount_residual), ("failed", "Account closed", 1000))
+
+    def test_late_news_about_an_earlier_attempt(self):
+        self._razorpayx()
+        payment = self._approved()
+        first = payment._gateway_reference()
+        with patch.object(requests, "request", return_value=Answer(id="pout_1", status="failed")):
+            payment.action_pay()
+        payment.action_approve()
+        with patch.object(requests, "request", side_effect=requests.Timeout) as call:
+            payment.action_pay()
+        self.assertEqual(call.call_args.kwargs["json"]["reference_id"], payment._gateway_reference())
+        self.assertNotEqual(payment._gateway_reference(), first)
+
+        def news(reference, **payout):
+            self.assertEqual(self._webhook({"payload": {"payout": {"entity": {"reference_id": reference, **payout}}}}, "hook"), 200)
+            payment.invalidate_recordset()
+            return payment.state
+
+        self.assertEqual(news(first, id="pout_1", status="failed"), "processing")
+        self.assertEqual(news(payment._gateway_reference(), id="pout_2", status="processed", utr="UTR2"), "paid")
+        self.assertEqual((payment.gateway_id, payment.reference), ("pout_2", "UTR2"))
 
     def _webhook(self, event, secret):
         self.env.flush_all()

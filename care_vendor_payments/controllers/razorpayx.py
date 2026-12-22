@@ -15,11 +15,16 @@ class CareRazorpayXController(http.Controller):
         if not secret or not RazorpayXGateway.is_genuine(secret, body, request.httprequest.headers.get("X-Razorpay-Signature")):
             return request.make_json_response({"success": False}, status=403)
         payout = json.loads(body).get("payload", {}).get("payout", {}).get("entity") or {}
-        payment = request.env["care.vendor.payment"].sudo().search(
-            [("company_id", "=", company.id), ("gateway", "=", "razorpayx"), "|", ("gateway_id", "=", payout.get("id") or "-"), "&", ("gateway_id", "=", False), ("name", "=", payout.get("reference_id") or "-")], limit=1
-        )
-        # A late message about an attempt that already failed must not touch the new one
-        if payment and (payment.gateway_id or payment.state == "processing"):
+        Payment, ours = request.env["care.vendor.payment"].sudo(), [("company_id", "=", company.id), ("gateway", "=", "razorpayx")]
+        payout_id, reference = payout.get("id"), payout.get("reference_id") or ""
+        payment = payout_id and Payment.search([*ours, ("gateway_id", "=", payout_id)], limit=1)
+        if not payment:
+            # The answer to our request was lost, so the payout's ID isn't known yet
+            payment = Payment.search([*ours, ("gateway_id", "=", False), ("state", "=", "processing"), ("name", "=", reference.rpartition("-")[0])], limit=1)
+        if payment:
             payment.lock_for_update()
-            payment._apply(RazorpayXGateway.parse(payout))
+            payment.invalidate_recordset()
+            # A late message about an attempt that already failed must not touch the new one
+            if payout_id and payment.gateway_id == payout_id or not payment.gateway_id and payment._gateway_reference() == reference:
+                payment._apply(RazorpayXGateway.parse(payout))
         return request.make_json_response({"success": True})

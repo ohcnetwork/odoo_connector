@@ -152,6 +152,20 @@ class TestRoster(TransactionCase):
         self.assertEqual((request.state, request.decided_by_id), ("approved", self.head_user))
         self.assertTrue(self._messages(self.users[0], "The shift change was approved"))
 
+    def test_a_request_stays_with_who_made_it(self):
+        shift = self._shift(self.nurses[0], 0)
+        shift.action_publish()
+        Swap = self.env["care.shift.swap"]
+        request = Swap.with_user(self.users[0]).create({"kind": "drop", "shift_id": shift.id, "reason": "Exam"})
+        request.action_submit()
+        shift.employee_id = self.nurses[1]
+        self.assertEqual(request.sudo().employee_id, self.nurses[0])
+        with self.assertRaisesRegex(UserError, "roster has changed"):
+            request.with_user(self.head_user).action_approve()
+        self.assertEqual(shift.employee_id, self.nurses[1])
+        with self.assertRaises(AccessError):
+            Swap.with_user(self.users[0]).create({"kind": "drop", "shift_id": shift.id, "employee_id": self.nurses[0].id, "reason": "Not mine"})
+
     def test_a_change_that_breaks_the_rules_is_not_approved(self):
         night, mine = self._shift(self.nurses[1], 0, self.night), self._shift(self.nurses[0], 1, self.evening)
         (night + mine).action_publish()

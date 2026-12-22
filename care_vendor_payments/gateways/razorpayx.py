@@ -54,7 +54,7 @@ class RazorpayXGateway(ManualGateway):
             "purpose": "vendor bill",
             "fund_account": {**account, "contact": contact},
             "queue_if_low_balance": True,
-            "reference_id": payment.name[:40],
+            "reference_id": payment._gateway_reference(),
             "narration": _plain(payment.bill_number or payment.name, 30),
         }
         return self.parse(self._call("POST", API, json=body, headers={"X-Payout-Idempotency": payment._idempotency_key()}))

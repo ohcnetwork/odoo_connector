@@ -183,6 +183,10 @@ class CareVendorPayment(models.Model):
         uuid = self.env["ir.config_parameter"].sudo().get_param("database.uuid")
         return f"{uuid}-{self.id}-{self.attempt}"
 
+    def _gateway_reference(self):
+        """Names this attempt, so late news about an earlier one isn't taken for it."""
+        return f"{self.name}-{self.attempt}"
+
     def _apply(self, result):
         """Take over what the gateway says: {"state": "processing" | "paid" | "failed", "id", "reference", "error"}."""
         if self.state == "paid" and result["state"] == "failed":
