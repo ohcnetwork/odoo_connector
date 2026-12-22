@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_care_appraisal_template_hr,care_appraisal_template hr,model_care_appraisal_template,hr.group_hr_user,1,1,1,1
+access_care_appraisal_criterion_hr,care_appraisal_criterion hr,model_care_appraisal_criterion,hr.group_hr_user,1,1,1,1
+access_care_appraisal_user,care_appraisal user,model_care_appraisal,base.group_user,1,1,0,0
+access_care_appraisal_hr,care_appraisal hr,model_care_appraisal,hr.group_hr_user,1,1,1,1
+access_care_appraisal_line_user,care_appraisal_line user,model_care_appraisal_line,base.group_user,1,1,0,0
+access_care_appraisal_line_hr,care_appraisal_line hr,model_care_appraisal_line,hr.group_hr_user,1,1,1,1
+access_care_appraisal_launch_hr,care_appraisal_launch hr,model_care_appraisal_launch,hr.group_hr_user,1,1,1,1
+access_care_training_course_user,care_training_course user,model_care_training_course,base.group_user,1,0,0,0
+access_care_training_course_hr,care_training_course hr,model_care_training_course,hr.group_hr_user,1,1,1,1
+access_care_training_report_hr,care_training_report hr,model_care_training_report,hr.group_hr_user,1,0,0,0
+access_event_hr,event.event hr,event.model_event_event,hr.group_hr_user,1,1,1,0
+access_registration_hr,event.registration hr,event.model_event_registration,hr.group_hr_user,1,1,1,0

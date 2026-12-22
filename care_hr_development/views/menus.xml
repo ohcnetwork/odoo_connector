@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_appraisals" name="Appraisals" parent="hr.menu_hr_root" sequence="40"/>
+    <menuitem id="menu_appraisal" parent="menu_appraisals" action="care_appraisal_action" sequence="10"/>
+    <menuitem id="menu_launch" parent="menu_appraisals" action="care_appraisal_launch_action" sequence="20" groups="hr.group_hr_user"/>
+    <menuitem id="menu_forms" parent="menu_appraisals" action="care_appraisal_template_action" sequence="30" groups="hr.group_hr_user"/>
+    <menuitem id="menu_training" name="Training" parent="hr.menu_hr_root" sequence="50" groups="hr.group_hr_user"/>
+    <menuitem id="menu_calendar" parent="menu_training" action="care_training_calendar_action" sequence="10"/>
+    <menuitem id="menu_courses" parent="menu_training" action="care_training_course_action" sequence="20"/>
+    <menuitem id="menu_report" parent="menu_training" action="care_training_report_action" sequence="30"/>
+</odoo>

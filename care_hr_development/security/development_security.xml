@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- HR runs the training calendar, which is kept in Events -->
+    <record id="hr.group_hr_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('event.group_event_user'))]"/>
+    </record>
+    <data noupdate="1">
+    <record id="appraisal_user_rule" model="ir.rule">
+        <field name="name">Appraisal: mine and of my team</field>
+        <field name="model_id" ref="model_care_appraisal"/>
+        <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('manager_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="appraisal_hr_rule" model="ir.rule">
+        <field name="name">Appraisal: HR</field>
+        <field name="model_id" ref="model_care_appraisal"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="appraisal_company_rule" model="ir.rule">
+        <field name="name">Appraisal: multi-company</field>
+        <field name="model_id" ref="model_care_appraisal"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="appraisal_line_user_rule" model="ir.rule">
+        <field name="name">Appraisal rating: mine and of my team</field>
+        <field name="model_id" ref="model_care_appraisal_line"/>
+        <field name="domain_force">['|', ('appraisal_id.employee_id.user_id', '=', user.id), ('appraisal_id.manager_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="appraisal_line_hr_rule" model="ir.rule">
+        <field name="name">Appraisal rating: HR</field>
+        <field name="model_id" ref="model_care_appraisal_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="training_report_company_rule" model="ir.rule">
+        <field name="name">Training report: multi-company</field>
+        <field name="model_id" ref="model_care_training_report"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    </data>
+</odoo>

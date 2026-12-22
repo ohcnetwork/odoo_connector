@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="care_appraisal_template_list" model="ir.ui.view">
+        <field name="name">care.appraisal.template.list</field>
+        <field name="model">care.appraisal.template</field>
+        <field name="arch" type="xml">
+            <list><field name="sequence" widget="handle"/><field name="name"/><field name="job_ids" widget="many2many_tags"/></list>
+        </field>
+    </record>
+    <record id="care_appraisal_template_form" model="ir.ui.view">
+        <field name="name">care.appraisal.template.form</field>
+        <field name="model">care.appraisal.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <h1><field name="name" placeholder="Nursing appraisal"/></h1>
+                    <group><field name="job_ids" widget="many2many_tags" placeholder="Every position"/></group>
+                    <field name="criterion_ids">
+                        <list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="description"/><field name="weight"/></list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="care_appraisal_template_action" model="ir.actions.act_window">
+        <field name="name">Appraisal Forms</field>
+        <field name="res_model">care.appraisal.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="care_appraisal_list" model="ir.ui.view">
+        <field name="name">care.appraisal.list</field>
+        <field name="model">care.appraisal</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="manager_id"/>
+                <field name="date_from" optional="hide"/>
+                <field name="date_to"/>
+                <field name="due_on"/>
+                <field name="self_score" optional="show"/>
+                <field name="score" invisible="state in ('self', 'manager')"/>
+                <field name="state" widget="badge" decoration-success="state in ('done', 'acknowledged')" decoration-info="state == 'manager'"/>
+            </list>
+        </field>
+    </record>
+    <record id="care_appraisal_form" model="ir.ui.view">
+        <field name="name">care.appraisal.form</field>
+        <field name="model">care.appraisal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_self_done" type="object" string="Send to Manager" class="btn-primary" invisible="state != 'self' or not is_mine"/>
+                    <button name="action_self_done" type="object" string="Skip Self Assessment" invisible="state != 'self' or not is_manager"/>
+                    <button name="action_manager_done" type="object" string="Share Result" class="btn-primary" invisible="state != 'manager' or not is_manager"/>
+                    <button name="action_acknowledge" type="object" string="Acknowledge" class="btn-primary" invisible="state != 'done' or not is_mine"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="is_mine" invisible="1"/>
+                    <field name="is_manager" invisible="1"/>
+                    <group>
+                        <group><field name="employee_id" readonly="id"/><field name="department_id" readonly="1"/><field name="job_id" readonly="1"/><field name="manager_id" readonly="id and not is_manager"/></group>
+                        <group>
+                            <field name="template_id" readonly="id"/>
+                            <field name="date_from" readonly="id"/>
+                            <field name="date_to" readonly="id"/>
+                            <field name="due_on" readonly="id"/>
+                            <field name="self_score"/>
+                            <field name="score" invisible="state in ('self', 'manager')"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="name"/>
+                            <field name="description"/>
+                            <field name="weight"/>
+                            <field name="self_rating" widget="priority" readonly="parent.state != 'self' or not parent.is_mine"/>
+                            <field name="manager_rating" widget="priority" column_invisible="parent.state in ('self', 'manager') and not parent.is_manager"
+                                   readonly="parent.state not in ('self', 'manager') or not parent.is_manager"/>
+                            <field name="comment" column_invisible="parent.state in ('self', 'manager') and not parent.is_manager"
+                                   readonly="parent.state not in ('self', 'manager') or not parent.is_manager"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="employee_comment" readonly="state != 'self' or not is_mine"/>
+                        <field name="manager_comment" invisible="state in ('self', 'manager') and not is_manager" readonly="state not in ('self', 'manager')"/>
+                        <field name="goals" invisible="state in ('self', 'manager') and not is_manager" readonly="state not in ('self', 'manager')"/>
+                        <field name="training_ids" widget="many2many_tags" invisible="state in ('self', 'manager') and not is_manager" readonly="state not in ('self', 'manager')"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="care_appraisal_pivot" model="ir.ui.view">
+        <field name="name">care.appraisal.pivot</field>
+        <field name="model">care.appraisal</field>
+        <field name="arch" type="xml">
+            <pivot><field name="department_id" type="row"/><field name="date_to" type="col" interval="year"/><field name="score" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="care_appraisal_search" model="ir.ui.view">
+        <field name="name">care.appraisal.search</field>
+        <field name="model">care.appraisal</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <filter name="mine" string="My Appraisals" domain="[('employee_id.user_id', '=', uid)]"/>
+                <filter name="to_review" string="For Me to Review" domain="[('manager_id.user_id', '=', uid), ('state', '=', 'manager')]"/>
+                <separator/>
+                <filter name="date_to" date="date_to"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="care_appraisal_action" model="ir.actions.act_window">
+        <field name="name">Appraisals</field>
+        <field name="res_model">care.appraisal</field>
+        <field name="view_mode">list,form,pivot</field>
+    </record>
+    <record id="care_appraisal_launch_form" model="ir.ui.view">
+        <field name="name">care.appraisal.launch.form</field>
+        <field name="model">care.appraisal.launch</field>
+        <field name="arch" type="xml">
+            <form>
+                <group><field name="date_from"/><field name="date_to"/><field name="due_on"/><field name="department_ids" widget="many2many_tags" placeholder="All staff"/></group>
+                <footer><button name="action_start" type="object" string="Start" class="btn-primary"/><button special="cancel" string="Cancel"/></footer>
+            </form>
+        </field>
+    </record>
+    <record id="care_appraisal_launch_action" model="ir.actions.act_window">
+        <field name="name">Start Appraisals</field>
+        <field name="res_model">care.appraisal.launch</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
